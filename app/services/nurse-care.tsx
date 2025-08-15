@@ -1,0 +1,401 @@
+import React, { useState } from 'react';
+import { View, Text, StyleSheet, ScrollView, Pressable, Image } from 'react-native';
+import { useTheme } from '@/context/ThemeContext';
+import { typography } from '@/constants/Typography';
+import { Stack, useRouter } from 'expo-router';
+import { ChevronLeft, Check, Info, Calendar, Clock, MapPin, User, Heart, Shield } from 'lucide-react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+
+export default function NurseCareScreen() {
+  const { colors } = useTheme();
+  const router = useRouter();
+  const [selectedPackage, setSelectedPackage] = useState<string>('standard');
+  
+  const styles = StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    headerImage: {
+      width: '100%',
+      height: 220,
+    },
+    backButton: {
+      position: 'absolute',
+      top: 50,
+      left: 16,
+      backgroundColor: 'rgba(0, 0, 0, 0.5)',
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      justifyContent: 'center',
+      alignItems: 'center',
+      zIndex: 10,
+    },
+    content: {
+      marginTop: -24,
+      backgroundColor: colors.background,
+      borderTopLeftRadius: 24,
+      borderTopRightRadius: 24,
+      paddingHorizontal: 16,
+      paddingTop: 24,
+      flex: 1,
+    },
+    title: {
+      ...typography.h2,
+      color: colors.text,
+      marginBottom: 8,
+    },
+    description: {
+      ...typography.body2,
+      color: colors.textSecondary,
+      marginBottom: 24,
+      lineHeight: 22,
+    },
+    sectionTitle: {
+      ...typography.h4,
+      color: colors.text,
+      marginBottom: 16,
+    },
+    optionContainer: {
+      backgroundColor: colors.card,
+      borderRadius: 12,
+      marginBottom: 16,
+      borderWidth: 2,
+      borderColor: 'transparent',
+    },
+    selectedOption: {
+      borderColor: colors.primary,
+    },
+    popularBadge: {
+      position: 'absolute',
+      top: -8,
+      right: 16,
+      backgroundColor: colors.secondary,
+      paddingHorizontal: 8,
+      paddingVertical: 4,
+      borderRadius: 12,
+      zIndex: 1,
+    },
+    popularText: {
+      ...typography.caption,
+      color: 'white',
+      fontSize: 10,
+    },
+    optionHeader: {
+      padding: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    checkIcon: {
+      width: 24,
+      height: 24,
+      borderRadius: 12,
+      justifyContent: 'center',
+      alignItems: 'center',
+      marginRight: 12,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    selectedCheckIcon: {
+      backgroundColor: colors.primary,
+      borderColor: colors.primary,
+    },
+    optionContent: {
+      flex: 1,
+    },
+    optionTitle: {
+      ...typography.subtitle1,
+      color: colors.text,
+      marginBottom: 2,
+    },
+    optionSubtitle: {
+      ...typography.caption,
+      color: colors.textSecondary,
+      marginBottom: 4,
+    },
+    optionPrice: {
+      ...typography.h3,
+      color: colors.primary,
+    },
+    optionDetails: {
+      paddingHorizontal: 16,
+      paddingBottom: 16,
+      paddingTop: 8,
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+    },
+    detailItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 8,
+    },
+    detailIcon: {
+      marginRight: 8,
+    },
+    detailText: {
+      ...typography.body2,
+      color: colors.textSecondary,
+      flex: 1,
+    },
+    infoContainer: {
+      backgroundColor: colors.primaryLight,
+      padding: 16,
+      borderRadius: 12,
+      marginBottom: 24,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    infoIcon: {
+      marginRight: 12,
+    },
+    infoText: {
+      ...typography.body2,
+      color: colors.primary,
+      flex: 1,
+    },
+    bookingOptionsContainer: {
+      marginBottom: 24,
+    },
+    bookingOption: {
+      backgroundColor: colors.card,
+      padding: 16,
+      borderRadius: 12,
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 12,
+    },
+    bookingOptionContent: {
+      flex: 1,
+      marginLeft: 12,
+    },
+    bookingOptionTitle: {
+      ...typography.subtitle1,
+      color: colors.text,
+    },
+    bookingOptionDescription: {
+      ...typography.body2,
+      color: colors.textSecondary,
+    },
+    bookButton: {
+      backgroundColor: colors.primary,
+      borderRadius: 12,
+      paddingVertical: 16,
+      alignItems: 'center',
+      marginBottom: 32,
+    },
+    bookButtonText: {
+      ...typography.button,
+      color: 'white',
+    },
+  });
+
+  const renderNursePackage = (
+    title: string, 
+    subtitle: string,
+    price: string, 
+    details: string[], 
+    value: string,
+    isPopular?: boolean
+  ) => (
+    <View style={{ position: 'relative' }}>
+      {isPopular && (
+        <View style={styles.popularBadge}>
+          <Text style={styles.popularText}>MOST POPULAR</Text>
+        </View>
+      )}
+      <Pressable 
+        style={[
+          styles.optionContainer, 
+          selectedPackage === value && styles.selectedOption
+        ]}
+        onPress={() => setSelectedPackage(value)}
+      >
+        <View style={styles.optionHeader}>
+          <View style={[
+            styles.checkIcon, 
+            selectedPackage === value && styles.selectedCheckIcon
+          ]}>
+            {selectedPackage === value && <Check size={16} color="white" />}
+          </View>
+          <View style={styles.optionContent}>
+            <Text style={styles.optionTitle}>{title}</Text>
+            <Text style={styles.optionSubtitle}>{subtitle}</Text>
+            <Text style={styles.optionPrice}>{price}</Text>
+          </View>
+        </View>
+        
+        <View style={styles.optionDetails}>
+          {details.map((detail, index) => (
+            <View key={index} style={styles.detailItem}>
+              <Check size={16} color={colors.success} style={styles.detailIcon} />
+              <Text style={styles.detailText}>{detail}</Text>
+            </View>
+          ))}
+        </View>
+      </Pressable>
+    </View>
+  );
+
+  return (
+    <SafeAreaView style={styles.container}>
+      <Stack.Screen options={{ headerShown: false }} />
+      
+      <Image 
+        source={{ uri: 'https://images.pexels.com/photos/7551617/pexels-photo-7551617.jpeg' }}
+        style={styles.headerImage}
+        resizeMode="cover"
+      />
+      
+      <Pressable style={styles.backButton} onPress={() => router.back()}>
+        <ChevronLeft size={24} color="white" />
+      </Pressable>
+
+      <ScrollView style={styles.content} showsVerticalScrollIndicator={false}>
+        <Text style={styles.title}>Nurse Care at Home</Text>
+        <Text style={styles.description}>
+          Professional nursing care in the comfort of your home. Our registered nurses provide 
+          skilled medical care, monitoring, and support for patients with various health needs.
+        </Text>
+
+        <View style={styles.infoContainer}>
+          <Info size={20} color={colors.primary} style={styles.infoIcon} />
+          <Text style={styles.infoText}>
+            All our nurses are licensed professionals with extensive clinical experience. 
+            We provide personalized care plans tailored to each patient's specific needs.
+          </Text>
+        </View>
+
+        <Text style={styles.sectionTitle}>Select Care Package</Text>
+        
+        {renderNursePackage(
+          'Basic Nursing Visit', 
+          'Essential nursing assessment and care',
+          'RM 199', 
+          [
+            'Vital signs monitoring',
+            'Medication administration',
+            'Basic wound care',
+            'Health assessment',
+            'Patient education',
+            'Care plan development',
+            'Duration: 1 hour'
+          ],
+          'basic'
+        )}
+        
+        {renderNursePackage(
+          'Standard Nursing Care', 
+          'Comprehensive nursing care and monitoring',
+          'RM 349', 
+          [
+            'Complete health assessment',
+            'Medication management',
+            'Advanced wound care',
+            'IV management',
+            'Catheter care',
+            'Diabetes management',
+            'Patient and family education',
+            'Detailed care documentation',
+            'Care coordination',
+            'Duration: 2 hours'
+          ],
+          'standard',
+          true
+        )}
+        
+        {renderNursePackage(
+          'Extended Nursing Care', 
+          'Long-term professional nursing support',
+          'RM 599', 
+          [
+            'Comprehensive health assessment',
+            'Complex medication management',
+            'Specialized wound care',
+            'Post-surgical care',
+            'Chronic disease management',
+            'Pain management',
+            'Nutritional support',
+            'Mobility assistance',
+            'Family caregiver training',
+            'Care coordination with physicians',
+            'Detailed medical reporting',
+            'Duration: 4 hours'
+          ],
+          'extended'
+        )}
+
+        <Text style={styles.sectionTitle}>Service Features</Text>
+        
+        <View style={styles.bookingOptionsContainer}>
+          <Pressable style={styles.bookingOption}>
+            <Calendar size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>Flexible Scheduling</Text>
+              <Text style={styles.bookingOptionDescription}>
+                One-time or recurring visits available
+              </Text>
+            </View>
+          </Pressable>
+          
+          <Pressable style={styles.bookingOption}>
+            <Clock size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>24/7 Availability</Text>
+              <Text style={styles.bookingOptionDescription}>
+                Nursing care available any time, any day
+              </Text>
+            </View>
+          </Pressable>
+          
+          <Pressable style={styles.bookingOption}>
+            <MapPin size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>Home Service</Text>
+              <Text style={styles.bookingOptionDescription}>
+                Care provided in your home environment
+              </Text>
+            </View>
+          </Pressable>
+          
+          <Pressable style={styles.bookingOption}>
+            <User size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>Licensed Nurses</Text>
+              <Text style={styles.bookingOptionDescription}>
+                Registered and experienced professionals
+              </Text>
+            </View>
+          </Pressable>
+          
+          <Pressable style={styles.bookingOption}>
+            <Heart size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>Personalized Care</Text>
+              <Text style={styles.bookingOptionDescription}>
+                Customized care plans for each patient
+              </Text>
+            </View>
+          </Pressable>
+          
+          <Pressable style={styles.bookingOption}>
+            <Shield size={24} color={colors.primary} />
+            <View style={styles.bookingOptionContent}>
+              <Text style={styles.bookingOptionTitle}>Insurance Coverage</Text>
+              <Text style={styles.bookingOptionDescription}>
+                Most insurance plans accepted
+              </Text>
+            </View>
+          </Pressable>
+        </View>
+
+        <Pressable 
+          style={styles.bookButton}
+          onPress={() => router.push('/services/booking-confirmation')}
+        >
+          <Text style={styles.bookButtonText}>Book Nurse Care</Text>
+        </Pressable>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
